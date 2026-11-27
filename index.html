@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مش حفلة كريسماس | تركيب الصورة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #b3151b;
+      --green: #14532d;
+      --gold: #f5c542;
+      --cream: #fff3d1;
+      --dark: #141418;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--dark);
+      color: var(--cream);
+      line-height: 1.8;
+    }
+
+    .nav-btn.on {
+      background: var(--gold);
+      color: #4a0a0d;
+      font-weight: 800;
+    }
+
+    .page-sec {
+      display: none;
+    }
+
+    .page-sec.on {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .puzzle-board {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      aspect-ratio: 1680 / 2200;
+      background: #09090b;
+      padding: 6px;
+      border-radius: 14px;
+      border: 3px solid var(--gold);
+    }
+
+    .puzzle-slot {
+      position: relative;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(245, 197, 66, 0.55);
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .puzzle-slot.locked {
+      border: 2px solid var(--gold);
+      background: #000;
+      padding: 0;
+    }
+
+    .puzzle-slot.shake {
+      animation: shakeSlot 0.4s ease;
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    @keyframes shakeSlot {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    #alert-banner {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header & Simple Navigation -->
+  <header class="sticky top-0 z-30 bg-gradient-to-l from-[#7d0d12] to-[#b3151b] border-b-2 border-[#f5c542] shadow-lg">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="showSection('home')" class="font-extrabold text-sm sm:text-base text-[#fff3d1] flex items-center gap-1.5 text-right">
+        <span>🎄</span>
+        <span>مش حفلة كريسماس</span>
+      </button>
+      <div class="bg-[#f5c542] text-[#4a0a0d] font-black text-xs sm:text-sm px-3 py-1 rounded-full shrink-0">
+        🧩 <span id="progress-count">0</span>/8
+      </div>
+    </div>
+
+    <nav id="main-nav" class="max-w-3xl mx-auto px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-sec="home" class="nav-btn on shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-black/25 text-[#fff3d1] border border-[#f5c542]/40 transition">الرئيسية</button>
+      <button type="button" data-sec="about" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-black/25 text-[#fff3d1] border border-[#f5c542]/40 transition">عن الحفلة</button>
+      <button type="button" data-sec="gallery" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-black/25 text-[#fff3d1] border border-[#f5c542]/40 transition">المعرض</button>
+      <button type="button" data-sec="contact" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-black/25 text-[#fff3d1] border border-[#f5c542]/40 transition">تواصل</button>
+      <button type="button" data-sec="puzzle" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm bg-black/25 text-[#fff3d1] border border-[#f5c542]/40 transition">🧩 التركيب</button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl w-full mx-auto px-3 sm:px-5 py-5 flex-1">
+
+    <!-- 1. الرئيسية -->
+    <section id="home" class="page-sec on space-y-4">
+      <div class="rounded-2xl p-6 sm:p-8 text-center border-2 border-[#f5c542] bg-gradient-to-b from-[#2b6b3f] via-[#14532d] to-[#0b2e19] shadow-xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-[#f5c542] drop-shadow mb-2">مش حفلة كريسماس</h1>
+        <p class="text-sm sm:text-base font-bold text-[#fff3d1]">الاثنين 30/11/2026 - الساعة 5:00 م</p>
+        <p class="text-xs sm:text-sm text-[#fff3d1]/90 mt-1">نادي سان جورج - كنيسة مارجرجس الشنهورية، قنا</p>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-white/5 border border-[#f5c542]/30 space-y-2">
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#f5c542]">فكرة اللعبة</h2>
+        <p class="text-xs sm:text-sm text-[#fff3d1]/90">
+          الصورة متقسمة لـ 8 قطع. ادخل على قسم <b>🧩 التركيب</b> وارفع كل قطعة في مكانها المظبوط من 1 لـ 8 (صورة أو ملف PDF). لو رفعت قطعة مش مكانها هيحصل اهتزاز وتنبيه ومش هتتركب.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. عن الحفلة -->
+    <section id="about" class="page-sec space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#f5c542]">عن الحفلة</h2>
+      <div class="rounded-2xl p-4 sm:p-5 bg-white/5 border border-[#f5c542]/30 space-y-3 text-xs sm:text-sm">
+        <p>حفلة كريسماس مليانة فرحة وأجواء حلوة، بتجمع الكل في ليلة واحدة. تذكرة الدخول <b>69.99 جنيه</b> فقط، وفيه مفاجآت وجوايز وهدايا لكل الحاضرين.</p>
+        <p class="font-bold text-[#f5c542]">تنظيم: الكتيبة الطيبية.</p>
+      </div>
+    </section>
+
+    <!-- 3. المعرض -->
+    <section id="gallery" class="page-sec space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#f5c542]">المعرض</h2>
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">🎅</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">🎁</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">⛄</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">🔔</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">🌟</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-3xl sm:text-4xl bg-gradient-to-br from-[#b3151b] to-[#14532d] border border-[#f5c542]">🎶</div>
+      </div>
+    </section>
+
+    <!-- 4. تواصل -->
+    <section id="contact" class="page-sec space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#f5c542]">تواصل معانا</h2>
+      <div class="rounded-2xl p-4 sm:p-5 bg-white/5 border border-[#f5c542]/30 space-y-2 text-xs sm:text-sm">
+        <p>للحجز والاستفسار تواصل مع صفحة <b>الكتيبة الطيبية</b>.</p>
+        <p>نادي سان جورج - كنيسة مارجرجس الشنهورية، قنا.</p>
+        <p class="text-[#f5c542] font-bold">كل سنة وانتم طيبين ❄</p>
+      </div>
+    </section>
+
+    <!-- 5. التركيب -->
+    <section id="puzzle" class="page-sec space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#f5c542]">🧩 تركيب البوستر (8 قطع)</h2>
+        <button type="button" id="reset-btn" class="bg-[#f5c542] text-[#4a0a0d] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow hover:bg-yellow-300 active:scale-95 transition">
+          إعادة ضبط
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[#fff3d1]/85 bg-white/5 border border-[#f5c542]/30 rounded-xl p-3">
+        اختار ملف القطعة (صورة أو PDF) في الخانة المناسبة من <b>1 إلى 8</b>. لو القطعة مش بتاعة الخانة دي هيحصل اهتزاز وتنبيه ومش هتتركب.
+      </p>
+
+      <!-- 2x4 Board (Poster ratio 1680x2200) -->
+      <div id="puzzle-board" class="puzzle-board shadow-2xl"></div>
+
+      <!-- Win Banner -->
+      <div id="win-banner" class="hidden rounded-2xl p-5 text-center bg-[#14532d] border-2 border-[#f5c542] shadow-xl space-y-2">
+        <div class="text-xl sm:text-2xl font-black text-[#f5c542]">🎉 مبروك! ركّبت كل القطع في مكانها الصح</div>
+        <p class="text-xs sm:text-sm text-[#fff3d1]">اكتملت صورة حفلة "مش حفلة كريسماس" بنجاح.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 text-xs text-[#fff3d1]/70 border-t border-white/10">
+    © مش حفلة كريسماس - الكتيبة الطيبية
+  </footer>
+
+  <!-- Custom Alert Banner (no alert() or confirm()) -->
+  <div id="alert-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 bg-[#b3151b] text-[#fff3d1] border-2 border-[#f5c542] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl max-w-[92vw] text-center">
+  </div>
+
+  <script>
+    // Configure PDF.js worker if available
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const TOTAL_SLOTS = 8;
+    const STORAGE_KEY = 'mish_haflat_christmas_locked_slots_v1';
+
+    // Stores { [slotIndex]: dataUrl } for slots that have been verified and locked
+    let lockedPieces = {};
+    let alertTimer = null;
+
+    /**
+     * Loads locked pieces from localStorage safely.
+     */
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            lockedPieces = parsed;
+          }
+        }
+      } catch (err) {
+        lockedPieces = {};
+      }
+    }
+
+    /**
+     * Persists locked pieces to localStorage safely.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lockedPieces));
+      } catch (err) {
+        // Ignore quota errors on large images
+      }
+    }
+
+    /**
+     * Displays a non-blocking Arabic alert banner at the bottom of the screen.
+     */
+    function showAlert(message, isSuccess = false) {
+      const banner = document.getElementById('alert-banner');
+      banner.textContent = message;
+      banner.className = isSuccess
+        ? 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#14532d] text-[#fff3d1] border-2 border-[#f5c542] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl max-w-[92vw] text-center transition-all duration-200 opacity-100 translate-y-0'
+        : 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#b3151b] text-[#fff3d1] border-2 border-[#f5c542] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl max-w-[92vw] text-center transition-all duration-200 opacity-100 translate-y-0';
+
+      clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => {
+        banner.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 bg-[#b3151b] text-[#fff3d1] border-2 border-[#f5c542] font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-2xl max-w-[92vw] text-center transition-all duration-200';
+      }, 2800);
+    }
+
+    /**
+     * Switches active navigation section.
+     */
+    function showSection(secId) {
+      document.querySelectorAll('.page-sec').forEach(sec => {
+        sec.classList.toggle('on', sec.id === secId);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('on', btn.dataset.sec === secId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Extracts a piece number (1..8) from metadata or filename if present.
+     * Supports patterns like piece_1, piece-1, piece 1, part1, p1, slot1, قطعة 1, حتة 1, رقم 1, or leading/trailing numbers.
+     */
+    function detectPieceNumberFromText(text) {
+      if (!text) return null;
+      const normalized = String(text).toLowerCase();
+
+      const patterns = [
+        /(?:piece|part|slot|tile|p|قطعة|حتة|رقم|جزء)[_\-\s#]*([1-8])\b/i,
+        /\b([1-8])[_\-\s]*(?:piece|part|slot|tile|of[_\-\s]*8|من[_\-\s]*8)\b/i,
+        /(?:^|[_\-\s(])([1-8])(?:[_\-\s).]|$)/
+      ];
+
+      for (const regex of patterns) {
+        const match = normalized.match(regex);
+        if (match && match[1]) {
+          const num = parseInt(match[1], 10);
+          if (num >= 1 && num <= 8) return num;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Reads PDF metadata (Title/Subject/Keywords) and renders first page to a data URL.
+     */
+    async function processPdfFile(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('مكتبة قراءة PDF غير متوفرة حالياً.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+      let metaPieceNumber = null;
+      try {
+        const meta = await pdf.getMetadata();
+        const info = meta && meta.info ? meta.info : {};
+        const combinedMeta = `${info.Title || ''} ${info.Subject || ''} ${info.Keywords || ''}`;
+        metaPieceNumber = detectPieceNumberFromText(combinedMeta);
+      } catch (e) {
+        metaPieceNumber = null;
+      }
+
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      return {
+        dataUrl: canvas.toDataURL('image/png'),
+        detectedPiece: metaPieceNumber || detectPieceNumberFromText(file.name)
+      };
+    }
+
+    /**
+     * Reads an image file and returns a data URL + detected piece number from filename.
+     */
+    function processImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          resolve({
+            dataUrl: reader.result,
+            detectedPiece: detectPieceNumberFromText(file.name)
+          });
+        };
+        reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Triggers shake animation and rejects placing a mismatched piece into slotIndex (0-based).
+     */
+    function rejectSlotPlacement(slotIndex, slotNumber) {
+      const slotEl = document.getElementById(`slot-${slotIndex}`);
+      if (slotEl) {
+        slotEl.classList.remove('shake');
+        void slotEl.offsetWidth;
+        slotEl.classList.add('shake');
+        setTimeout(() => slotEl.classList.remove('shake'), 450);
+      }
+      showAlert(`هذه القطعة ليست مكانها الصحيح في الخانة رقم ${slotNumber}! جرّب الخانة المناسبة لها.`, false);
+    }
+
+    /**
+     * Handles file upload for a specific slot (0 to 7).
+     */
+    async function handleSlotUpload(slotIndex, fileInput) {
+      const slotNumber = slotIndex + 1;
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+
+      if (!file) return;
+
+      if (lockedPieces[slotIndex]) {
+        showAlert(`الخانة رقم ${slotNumber} مركّبة بالفعل.`, true);
+        return;
+      }
+
+      try {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+
+        if (!isPdf && !isImage) {
+          showAlert('من فضلك ارفع ملف صورة أو PDF صالح للقطعة.', false);
+          return;
+        }
+
+        const result = isPdf ? await processPdfFile(file) : await processImageFile(file);
+
+        // Check if a piece number was detected and whether it matches this exact slot (1..8)
+        if (result.detectedPiece !== null && result.detectedPiece !== slotNumber) {
+          rejectSlotPlacement(slotIndex, slotNumber);
+          return;
+        }
+
+        // Lock piece into its exact slot
+        lockedPieces[slotIndex] = result.dataUrl;
+        saveState();
+        renderBoard();
+        showAlert(`تم تركيب القطعة رقم ${slotNumber} في مكانها الصحيح!`, true);
+      } catch (err) {
+        showAlert(err.message || 'حدث خطأ أثناء معالجة الملف.', false);
+      }
+    }
+
+    /**
+     * Renders the 2x4 puzzle board and updates progress counter & win banner.
+     */
+    function renderBoard() {
+      const board = document.getElementById('puzzle-board');
+      board.innerHTML = '';
+
+      let lockedCount = 0;
+
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const slotNumber = i + 1;
+        const slotEl = document.createElement('div');
+        slotEl.id = `slot-${i}`;
+        slotEl.className = 'puzzle-slot';
+
+        if (lockedPieces[i]) {
+          lockedCount++;
+          slotEl.classList.add('locked');
+
+          const img = document.createElement('img');
+          img.src = lockedPieces[i];
+          img.alt = `القطعة ${slotNumber}`;
+          img.className = 'w-full h-full object-cover block';
+          slotEl.appendChild(img);
+
+          const badge = document.createElement('span');
+          badge.textContent = `✓ ${slotNumber}`;
+          badge.className = 'absolute top-1.5 left-1.5 bg-[#14532d]/90 text-[#f5c542] border border-[#f5c542] text-[10px] font-black px-2 py-0.5 rounded-full';
+          slotEl.appendChild(badge);
+        } else {
+          const numLabel = document.createElement('div');
+          numLabel.textContent = `مكان ${slotNumber}`;
+          numLabel.className = 'text-xs sm:text-sm font-extrabold text-[#f5c542] mb-1.5';
+
+          const uploadLabel = document.createElement('label');
+          uploadLabel.className = 'cursor-pointer bg-[#f5c542] hover:bg-yellow-300 active:scale-95 text-[#4a0a0d] font-extrabold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg shadow transition';
+          uploadLabel.textContent = 'رفع قطعة';
+
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*,application/pdf,.pdf';
+          input.className = 'hidden';
+          input.addEventListener('change', () => handleSlotUpload(i, input));
+
+          uploadLabel.appendChild(input);
+          slotEl.appendChild(numLabel);
+          slotEl.appendChild(uploadLabel);
+        }
+
+        board.appendChild(slotEl);
+      }
+
+      document.getElementById('progress-count').textContent = String(lockedCount);
+      document.getElementById('win-banner').classList.toggle('hidden', lockedCount !== TOTAL_SLOTS);
+    }
+
+    /**
+     * Resets all locked pieces cleanly.
+     */
+    function resetPuzzle() {
+      lockedPieces = {};
+      saveState();
+      renderBoard();
+      showAlert('تمت إعادة ضبط اللوحة بنجاح.', true);
+    }
+
+    // Bind navigation buttons
+    document.getElementById('main-nav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sec]');
+      if (btn) {
+        showSection(btn.dataset.sec);
+      }
+    });
+
+    // Bind reset button
+    document.getElementById('reset-btn').addEventListener('click', resetPuzzle);
+
+    // Initialize app
+    loadSavedState();
+    renderBoard();
+  </script>
+</body>
+</html>
